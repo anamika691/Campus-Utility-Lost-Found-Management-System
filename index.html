@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Utility & Lost-Found Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Campus Utility & Lost-Found Management System</h1>
+        <p>Comprehensive Campus Asset & Study Material Platform</p>
+        <div id="userInfoBar" class="user-info-bar">
+            <span id="userBadge">Guest Mode</span>
+            <button id="authNavBtn" onclick="toggleAuthModal()">Login / Register</button>
+        </div>
+    </header>
+
+    <nav>
+        <button id="nav-browse" class="active-nav" onclick="showSection('browse')">Browse & Match</button>
+        <button id="nav-post" onclick="showSection('post')">Report Lost/Found</button>
+        <button id="nav-marketplace" onclick="showSection('marketplace')">P2P Marketplace</button>
+        <button id="nav-history" onclick="showSection('history')">My Activity</button>
+        <button id="nav-admin" class="admin-only" onclick="showSection('admin')">Admin Panel</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- BROWSE SECTION -->
+        <div id="browse" class="section active">
+            <div class="card">
+                <h3>Multi-Criteria Search & Filter Engine</h3>
+                <div class="filter-box">
+                    <input type="text" id="searchInput" placeholder="Search by title, tags, location..." onkeyup="applyFilters()">
+                    <select id="typeFilter" onchange="applyFilters()">
+                        <option value="">All Types (Lost/Found)</option>
+                        <option value="LOST">Lost Items</option>
+                        <option value="FOUND">Found Items</option>
+                    </select>
+                    <select id="categoryFilter" onchange="applyFilters()">
+                        <option value="">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Documents/IDs">Documents/IDs</option>
+                        <option value="Books">Books</option>
+                        <option value="Accessories">Accessories</option>
+                    </select>
+                    <select id="statusFilter" onchange="applyFilters()">
+                        <option value="">All Lifecycle States</option>
+                        <option value="OPEN">OPEN</option>
+                        <option value="PENDING">PENDING</option>
+                        <option value="CLAIMED">CLAIMED</option>
+                        <option value="ARCHIVED">ARCHIVED</option>
+                    </select>
+                </div>
+            </div>
+            <div id="itemsGrid" class="grid"></div>
+        </div>
+
+        <!-- REPORT FORM SECTION -->
+        <div id="post" class="section">
+            <div class="card">
+                <h3>Report Lost or Found Item</h3>
+                <form id="itemForm" onsubmit="handleItemReport(event)">
+                    <div class="form-grid">
+                        <div>
+                            <label>Report Type</label>
+                            <select id="itemType" required>
+                                <option value="LOST">Lost Item</option>
+                                <option value="FOUND">Found Item</option>
+                            </select>
+
+                            <label>Item Title</label>
+                            <input type="text" id="itemTitle" placeholder="e.g., Sony Headphones" required>
+
+                            <label>Category</label>
+                            <select id="itemCategory" required>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Documents/IDs">Documents/IDs</option>
+                                <option value="Books">Books</option>
+                                <option value="Accessories">Accessories</option>
+                            </select>
+
+                            <label>Incident Location</label>
+                            <input type="text" id="itemLocation" placeholder="e.g., Library 2nd Floor" required>
+
+                            <label>Date & Time</label>
+                            <input type="datetime-local" id="itemDateTime" required>
+                        </div>
+                        <div>
+                            <label>Matching Tags (Comma separated)</label>
+                            <input type="text" id="itemTags" placeholder="e.g., sony, audio, black" required>
+
+                            <label>Detailed Description</label>
+                            <textarea id="itemDescription" rows="3" placeholder="Provide marks, color, brand details..." required></textarea>
+
+                            <label>Ownership Verification Question</label>
+                            <input type="text" id="securityQuestion" placeholder="e.g., What sticker is on the side?" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Submit Report</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MARKETPLACE SECTION -->
+        <div id="marketplace" class="section">
+            <div class="card">
+                <h3>List Study Material / Equipment</h3>
+                <form id="marketForm" onsubmit="handleMarketListing(event)">
+                    <div class="form-grid">
+                        <div>
+                            <label>Material Title</label>
+                            <input type="text" id="matTitle" placeholder="e.g., Software Engineering Book" required>
+
+                            <label>Course Code Tagging</label>
+                            <input type="text" id="matCourse" placeholder="e.g., SE 217" required>
+                        </div>
+                        <div>
+                            <label>Exchange Type</label>
+                            <select id="matType" required>
+                                <option value="SELL">Sell</option>
+                                <option value="FREE">Free / Donation</option>
+                                <option value="EXCHANGE">Exchange</option>
+                            </select>
+
+                            <label>Price ($ / BDT)</label>
+                            <input type="number" id="matPrice" placeholder="0.00" min="0" step="0.01">
+
+                            <label>Contact Info</label>
+                            <input type="text" id="matContact" placeholder="Phone or Email" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">List Material</button>
+                </form>
+            </div>
+            <div id="materialsGrid" class="grid"></div>
+        </div>
+
+        <!-- ACTIVITY SECTION -->
+        <div id="history" class="section">
+            <div class="card">
+                <h3>My Activity & Submitted Claims</h3>
+                <div id="userActivityList"></div>
+            </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD SECTION -->
+        <div id="admin" class="section">
+            <div class="card">
+                <h3>System Analytics & Audit Control</h3>
+                <div class="stats-container">
+                    <div class="stat-card"><h4 id="statTotal">0</h4><p>Total Reports</p></div>
+                    <div class="stat-card"><h4 id="statOpen">0</h4><p>Open Items</p></div>
+                    <div class="stat-card"><h4 id="statPending">0</h4><p>Pending Claims</p></div>
+                    <div class="stat-card"><h4 id="statClaimed">0</h4><p>Claimed / Resolved</p></div>
+                </div>
+                <div style="margin-top: 1rem; display:flex; gap:0.5rem;">
+                    <button onclick="exportAuditData()" class="btn-action" style="width: auto; padding: 0.5rem 1rem;">Export Audit CSV</button>
+                    <button onclick="runAutoArchiving()" class="btn-action" style="width: auto; padding: 0.5rem 1rem; background: #6c757d;">Trigger Auto-Archiving</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Live System Audit Logs</h3>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Reporter</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Registered User Moderation</h3>
+                <div id="userManagementList"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL 1: AUTHENTICATION -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleAuthModal()">&times;</span>
+            <h3 id="authTitle">User Authentication</h3>
+            <p style="font-size:0.8rem; color:#666; margin-bottom:0.8rem;">Demo Admin: admin@university.edu | Pass: 123456</p>
+            <form id="authForm" onsubmit="handleAuth(event)">
+                <label>University Email (@university.edu)</label>
+                <input type="email" id="authEmail" placeholder="student@university.edu" required pattern=".+@.*edu$" title="Must end in .edu">
+
+                <label>Password</label>
+                <input type="password" id="authPassword" placeholder="••••••••" required>
+
+                <div id="registerFields" style="display:none;">
+                    <label>Full Name</label>
+                    <input type="text" id="authName" placeholder="John Doe">
+
+                    <label>Role</label>
+                    <select id="authRole">
+                        <option value="Student">Student</option>
+                        <option value="Teacher">Teacher</option>
+                        <option value="Staff">Staff</option>
+                    </select>
+
+                    <label>Department</label>
+                    <input type="text" id="authDept" placeholder="Software Engineering">
+                </div>
+
+                <button type="submit" class="btn-submit" id="authSubmitBtn" style="margin-top: 1rem;">Login</button>
+                <p style="margin-top: 1rem; text-align: center; cursor: pointer; font-size: 0.85rem;" onclick="toggleAuthMode()">
+                    <span id="authToggleText">Need an account? Register here.</span>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CLAIM MODAL -->
+    <div id="claimModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeClaimModal()">&times;</span>
+            <h3>Ownership Verification Workflow</h3>
+            <p style="margin-top:0.5rem;"><strong>Security Prompt:</strong> <span id="modalQuestion"></span></p>
+
+            <form onsubmit="handleClaimSubmit(event)">
+                <label>Verification Answer</label>
+                <input type="text" id="claimAnswer" required>
+
+                <label>Private Note to Reporter</label>
+                <textarea id="claimMessage" rows="2" placeholder="Provide additional verification details..."></textarea>
+
+                <button type="submit" class="btn-action">Submit Verification Claim</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: REVIEW CLAIM MODAL -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeReviewModal()">&times;</span>
+            <h3>Review Claim Request</h3>
+            <div id="reviewDetails" style="margin-top:0.5rem;"></div>
+            <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+                <button onclick="approveClaim(true)" class="btn-submit" style="background:#28a745;">Approve Claim</button>
+                <button onclick="approveClaim(false)" class="btn-submit" style="background:#dc3545;">Reject Claim</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Campus Utility System | Software Engineering Department</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
